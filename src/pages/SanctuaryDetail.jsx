@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Heart, Share2, Minus, Plus, X } from "lucide-react";
+import { Heart, Share2, Minus, Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import FadeIn from "../components/FadeIn";
 import { SANCTUARIES, formatINR } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
@@ -22,15 +23,32 @@ export default function SanctuaryDetail() {
   const [endDay, setEndDay] = useState(21);
   const [guests, setGuests] = useState(2);
   const [addons, setAddons] = useState({ chef: false, transfer: false });
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const [copied, setCopied] = useState(false);
+
+  const totalPhotos = sanctuary.gallery.length;
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setLightboxIndex(null);
+      if (e.key === "ArrowRight")
+        setLightboxIndex((i) => (i + 1) % totalPhotos);
+      if (e.key === "ArrowLeft")
+        setLightboxIndex((i) => (i - 1 + totalPhotos) % totalPhotos);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxIndex, totalPhotos]);
 
   const nights = Math.max(1, endDay - startDay);
   const staySubtotal = nights * sanctuary.price;
   const conciergeFee = 12000;
   const chefFee = addons.chef ? 18000 : 0;
   const transferFee = addons.transfer ? 9500 : 0;
-  const taxes = Math.round((staySubtotal + conciergeFee + chefFee + transferFee) * 0.12);
+  const taxes = Math.round(
+    (staySubtotal + conciergeFee + chefFee + transferFee) * 0.12
+  );
   const total = staySubtotal + conciergeFee + chefFee + transferFee + taxes;
 
   const handleDateClick = (day) => {
@@ -65,7 +83,6 @@ export default function SanctuaryDetail() {
       <Navbar />
 
       <main className="max-w-[1440px] mx-auto px-6 md:px-14 pt-10 pb-24">
-        {/* Breadcrumb & Title */}
         <p className="text-[10px] tracking-editorial uppercase text-[#6B6A66] mb-3">
           <Link to="/sanctuaries" className="hover:text-[#1A1A1A]">
             SANCTUARIES
@@ -86,6 +103,7 @@ export default function SanctuaryDetail() {
 
           <div className="flex items-center gap-6 text-[10px] tracking-editorial uppercase">
             <button
+              type="button"
               onClick={() => toggleSave(sanctuary.id)}
               className="inline-flex items-center gap-2 hover:opacity-70"
             >
@@ -95,6 +113,7 @@ export default function SanctuaryDetail() {
               {isSaved ? "SAVED" : "SAVE"}
             </button>
             <button
+              type="button"
               onClick={handleShare}
               className="inline-flex items-center gap-2 hover:opacity-70"
             >
@@ -104,42 +123,54 @@ export default function SanctuaryDetail() {
           </div>
         </div>
 
-        {/* Asymmetric Architectural Gallery */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-16">
-          <div className="md:col-span-8 aspect-[16/10] overflow-hidden rounded-[4px] bg-[#E6E3DC]">
+        {/* Clickable Asymmetric Gallery */}
+        <FadeIn className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-16">
+          <div
+            onClick={() => setLightboxIndex(0)}
+            className="md:col-span-8 aspect-[16/10] overflow-hidden rounded-[4px] bg-[#E6E3DC] cursor-pointer group"
+          >
             <img
               src={sanctuary.gallery[0]}
               alt={sanctuary.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </div>
           <div className="md:col-span-4 grid grid-rows-2 gap-4">
-            <div className="overflow-hidden rounded-[4px] bg-[#E6E3DC]">
+            <div
+              onClick={() => setLightboxIndex(1)}
+              className="overflow-hidden rounded-[4px] bg-[#E6E3DC] cursor-pointer group"
+            >
               <img
                 src={sanctuary.gallery[1]}
-                alt="Sanctuary view"
-                className="w-full h-full object-cover"
+                alt="Sanctuary interior"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
             </div>
-            <div className="relative overflow-hidden rounded-[4px] bg-[#E6E3DC]">
+            <div
+              onClick={() => setLightboxIndex(2)}
+              className="relative overflow-hidden rounded-[4px] bg-[#E6E3DC] cursor-pointer group"
+            >
               <img
                 src={sanctuary.gallery[2]}
                 alt="Sanctuary surroundings"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <button
-                onClick={() => setLightboxOpen(true)}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex(0);
+                }}
                 className="absolute bottom-4 right-4 bg-[#F6F5F1]/95 px-4 py-2 text-[9px] tracking-editorial uppercase hover:bg-white transition-colors"
               >
-                VIEW ALL PHOTOS
+                VIEW ALL {totalPhotos} PHOTOS
               </button>
             </div>
           </div>
-        </div>
+        </FadeIn>
 
         {/* Two-Column Content */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14">
-          {/* Left Column */}
           <div className="lg:col-span-7 space-y-14">
             <div>
               <p className="text-[10px] tracking-editorial uppercase text-[#6B6A66] mb-4">
@@ -150,7 +181,6 @@ export default function SanctuaryDetail() {
               </p>
             </div>
 
-            {/* 4 Architectural Specs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-7 border-y border-[#E2DFD8]">
               {[
                 { label: "AREA", val: sanctuary.area },
@@ -167,7 +197,6 @@ export default function SanctuaryDetail() {
               ))}
             </div>
 
-            {/* Curated Amenities */}
             <div>
               <h2 className="font-serif text-3xl font-normal mb-6">
                 Curated Amenities
@@ -187,7 +216,6 @@ export default function SanctuaryDetail() {
               </div>
             </div>
 
-            {/* Interactive Availability Calendar */}
             <div>
               <h2 className="font-serif text-3xl font-normal mb-1.5">
                 Availability
@@ -215,6 +243,7 @@ export default function SanctuaryDetail() {
                       return (
                         <button
                           key={day}
+                          type="button"
                           onClick={() => handleDateClick(day)}
                           className={`py-1.5 transition-colors ${
                             isEdge
@@ -256,7 +285,7 @@ export default function SanctuaryDetail() {
             </div>
           </div>
 
-          {/* Right Column: Sticky Reservation Card */}
+          {/* Sticky Reservation Card */}
           <div className="lg:col-span-5">
             <div className="sticky top-28 border border-[#E2DFD8] bg-[#FAF9F6] p-8">
               <div className="flex items-baseline justify-between pb-6 border-b border-[#E2DFD8]">
@@ -271,7 +300,6 @@ export default function SanctuaryDetail() {
                 </span>
               </div>
 
-              {/* Check-in / Check-out */}
               <div className="grid grid-cols-2 border border-[#E2DFD8] mt-6 bg-[#F6F5F1]">
                 <div className="p-3.5 border-r border-[#E2DFD8]">
                   <p className="text-[9px] tracking-editorial uppercase text-[#6B6A66] mb-1">
@@ -287,7 +315,6 @@ export default function SanctuaryDetail() {
                 </div>
               </div>
 
-              {/* Guests */}
               <div className="border border-[#E2DFD8] bg-[#F6F5F1] p-3.5 mt-3 flex items-center justify-between">
                 <div>
                   <p className="text-[9px] tracking-editorial uppercase text-[#6B6A66] mb-0.5">
@@ -297,12 +324,14 @@ export default function SanctuaryDetail() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => setGuests((g) => Math.max(1, g - 1))}
                     className="w-6 h-6 rounded-full border border-[#D4D0C7] flex items-center justify-center hover:border-[#1A1A1A]"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
                   <button
+                    type="button"
                     onClick={() =>
                       setGuests((g) => Math.min(sanctuary.guests, g + 1))
                     }
@@ -313,7 +342,6 @@ export default function SanctuaryDetail() {
                 </div>
               </div>
 
-              {/* Optional Bespoke Services */}
               <div className="mt-6 space-y-3 pb-6 border-b border-[#E2DFD8]">
                 <p className="text-[9px] tracking-editorial uppercase text-[#6B6A66]">
                   OPTIONAL BESPOKE SERVICES
@@ -349,7 +377,6 @@ export default function SanctuaryDetail() {
                 </label>
               </div>
 
-              {/* Price Breakdown */}
               <div className="py-5 space-y-2.5 text-xs border-b border-[#E2DFD8]">
                 <div className="flex justify-between">
                   <span className="text-[#6B6A66]">
@@ -385,6 +412,7 @@ export default function SanctuaryDetail() {
               </div>
 
               <button
+                type="button"
                 onClick={handleReserve}
                 className="w-full py-3.5 bg-[#1A1A1A] text-[#F6F5F1] text-[10px] tracking-editorial uppercase hover:bg-[#2F3A35] transition-colors"
               >
@@ -399,23 +427,64 @@ export default function SanctuaryDetail() {
         </div>
       </main>
 
-      {/* Lightbox Modal */}
-      {lightboxOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1A1A1A]/95 flex flex-col items-center justify-center p-6">
-          <button
-            onClick={() => setLightboxOpen(false)}
-            className="absolute top-6 right-6 text-[#F6F5F1] hover:opacity-70"
-          >
-            <X className="w-6 h-6" />
-          </button>
-          <div className="max-w-5xl w-full grid grid-cols-1 md:grid-cols-3 gap-4">
-            {sanctuary.gallery.map((img, i) => (
-              <img
-                key={i}
-                src={img}
-                alt={`Gallery ${i + 1}`}
-                className="w-full aspect-[4/3] object-cover rounded-[2px]"
-              />
+      {/* Full-Screen Interactive Lightbox Carousel */}
+      {lightboxIndex !== null && (
+        <div className="fixed inset-0 z-50 bg-[#141413]/96 flex flex-col justify-between p-6 md:p-10 text-[#F6F5F1]">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] tracking-editorial uppercase text-[#A8A6A1]">
+              {sanctuary.name} — 0{lightboxIndex + 1} / 0{totalPhotos}
+            </span>
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              className="inline-flex items-center gap-2 text-[10px] tracking-editorial uppercase hover:opacity-70"
+            >
+              CLOSE <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="relative flex-1 flex items-center justify-center my-6">
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxIndex((i) => (i - 1 + totalPhotos) % totalPhotos)
+              }
+              aria-label="Previous photo"
+              className="absolute left-0 md:left-4 w-11 h-11 border border-white/25 flex items-center justify-center hover:bg-white hover:text-[#1A1A1A] transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            <img
+              src={sanctuary.gallery[lightboxIndex]}
+              alt={`${sanctuary.name} view ${lightboxIndex + 1}`}
+              className="max-h-[72vh] max-w-[82vw] object-contain"
+            />
+
+            <button
+              type="button"
+              onClick={() => setLightboxIndex((i) => (i + 1) % totalPhotos)}
+              aria-label="Next photo"
+              className="absolute right-0 md:right-4 w-11 h-11 border border-white/25 flex items-center justify-center hover:bg-white hover:text-[#1A1A1A] transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex justify-center gap-2">
+            {sanctuary.gallery.map((img, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                className={`w-16 h-11 overflow-hidden border transition-opacity ${
+                  idx === lightboxIndex
+                    ? "border-white opacity-100"
+                    : "border-transparent opacity-45 hover:opacity-80"
+                }`}
+              >
+                <img src={img} alt="" className="w-full h-full object-cover" />
+              </button>
             ))}
           </div>
         </div>

@@ -1,8 +1,10 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Heart, MapPin, Calendar, ChevronDown, Check } from "lucide-react";
+import { Heart, Calendar, ChevronDown, Check } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import MonochromeMap from "../components/MonochromeMap";
+import FadeIn from "../components/FadeIn";
 import { SANCTUARIES, formatINR } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
@@ -41,6 +43,7 @@ export default function Explore() {
   const [minBedrooms, setMinBedrooms] = useState("all");
   const [sortBy, setSortBy] = useState("curated");
   const [mapView, setMapView] = useState(false);
+  const [hoveredId, setHoveredId] = useState(null);
   const [openDropdown, setOpenDropdown] = useState(null);
 
   useEffect(() => {
@@ -60,18 +63,13 @@ export default function Explore() {
 
   const filtered = useMemo(() => {
     let list = [...SANCTUARIES];
-    if (terrain !== "All") {
-      list = list.filter((s) => s.terrain === terrain);
-    }
-    if (regionFilter !== "All Regions") {
+    if (terrain !== "All") list = list.filter((s) => s.terrain === terrain);
+    if (regionFilter !== "All Regions")
       list = list.filter((s) => s.region === regionFilter);
-    }
-    if (maxPrice !== "all") {
+    if (maxPrice !== "all")
       list = list.filter((s) => s.price <= Number(maxPrice));
-    }
-    if (minBedrooms !== "all") {
+    if (minBedrooms !== "all")
       list = list.filter((s) => s.bedrooms >= Number(minBedrooms));
-    }
     if (sortBy === "price-asc") list.sort((a, b) => a.price - b.price);
     if (sortBy === "price-desc") list.sort((a, b) => b.price - a.price);
     return list;
@@ -157,7 +155,6 @@ export default function Explore() {
           </h1>
         </div>
 
-        {/* Search Summary Pill */}
         <div className="inline-flex flex-wrap items-center gap-4 px-5 py-2.5 border border-[#E2DFD8] bg-[#FAF9F6] text-xs">
           <span className="inline-flex items-center gap-2">
             <Calendar className="w-3.5 h-3.5 text-[#6B6A66]" />
@@ -251,84 +248,66 @@ export default function Explore() {
                   : "grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-14"
               }
             >
-              {filtered.map((item) => {
+              {filtered.map((item, idx) => {
                 const isSaved = savedIds.includes(item.id);
                 return (
-                  <div key={item.id} className="group">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-[#E6E3DC] mb-4">
-                      <Link to={`/sanctuary/${item.id}`}>
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => toggleSave(item.id)}
-                        aria-label="Save sanctuary"
-                        className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F6F5F1]/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors"
-                      >
-                        <Heart
-                          className={`w-3.5 h-3.5 ${
-                            isSaved
-                              ? "fill-[#1A1A1A] text-[#1A1A1A]"
-                              : "text-[#1A1A1A]"
-                          }`}
-                        />
-                      </button>
-                    </div>
+                  <FadeIn key={item.id} delay={(idx % 3) * 0.08}>
+                    <div
+                      onMouseEnter={() => setHoveredId(item.id)}
+                      onMouseLeave={() => setHoveredId(null)}
+                      className="group"
+                    >
+                      <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-[#E6E3DC] mb-4">
+                        <Link to={`/sanctuary/${item.id}`}>
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => toggleSave(item.id)}
+                          aria-label="Save sanctuary"
+                          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F6F5F1]/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors"
+                        >
+                          <Heart
+                            className={`w-3.5 h-3.5 ${
+                              isSaved
+                                ? "fill-[#1A1A1A] text-[#1A1A1A]"
+                                : "text-[#1A1A1A]"
+                            }`}
+                          />
+                        </button>
+                      </div>
 
-                    <p className="text-[10px] tracking-editorial uppercase text-[#6B6A66] mb-1">
-                      {item.region}
-                    </p>
-                    <Link to={`/sanctuary/${item.id}`}>
-                      <h2 className="font-serif text-2xl font-normal mb-1 group-hover:opacity-75">
-                        {item.name}
-                      </h2>
-                    </Link>
-                    <p className="text-xs text-[#6B6A66] mb-2">
-                      {item.highlights}
-                    </p>
-                    <p className="text-xs font-medium">
-                      From {formatINR(item.price)} / night
-                    </p>
-                  </div>
+                      <p className="text-[10px] tracking-editorial uppercase text-[#6B6A66] mb-1">
+                        {item.region}
+                      </p>
+                      <Link to={`/sanctuary/${item.id}`}>
+                        <h2 className="font-serif text-2xl font-normal mb-1 group-hover:opacity-75">
+                          {item.name}
+                        </h2>
+                      </Link>
+                      <p className="text-xs text-[#6B6A66] mb-2">
+                        {item.highlights}
+                      </p>
+                      <p className="text-xs font-medium">
+                        From {formatINR(item.price)} / night
+                      </p>
+                    </div>
+                  </FadeIn>
                 );
               })}
             </div>
 
             {mapView && (
               <aside className="lg:col-span-5">
-                <div className="sticky top-28 border border-[#E2DFD8] bg-[#FAF9F6] p-8 rounded-[4px]">
-                  <p className="text-[10px] tracking-editorial uppercase text-[#6B6A66] mb-2">
-                    ARCHITECTURAL COORDINATES
-                  </p>
-                  <h3 className="font-serif text-2xl mb-6">
-                    Sanctuary Locations
-                  </h3>
-                  <div className="space-y-4">
-                    {filtered.map((s) => (
-                      <Link
-                        key={s.id}
-                        to={`/sanctuary/${s.id}`}
-                        className="flex items-center justify-between py-3 border-b border-[#E2DFD8] hover:opacity-70 transition-opacity"
-                      >
-                        <div className="flex items-start gap-3">
-                          <MapPin className="w-4 h-4 mt-0.5 text-[#2F3A35]" />
-                          <div>
-                            <p className="text-sm font-serif">{s.name}</p>
-                            <p className="text-[11px] text-[#6B6A66]">
-                              {s.locationShort} · {s.coordinates}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="text-xs font-medium">
-                          {formatINR(s.price)}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
+                <div className="sticky top-28">
+                  <MonochromeMap
+                    sanctuaries={filtered}
+                    hoveredId={hoveredId}
+                  />
                 </div>
               </aside>
             )}
