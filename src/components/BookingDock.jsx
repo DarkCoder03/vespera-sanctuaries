@@ -27,13 +27,6 @@ const TERRAINS = [
   { value: "Coastal", label: "Coastal Cliffs" },
 ];
 
-const TERRAINS = [
-  { value: "All", label: "Any Terrain" },
-  { value: "Alpine", label: "Alpine Ridges" },
-  { value: "Forest", label: "Old-Growth Forest" },
-  { value: "Lakeside", label: "Lakeside Solitude" },
-];
-
 const DEC_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 export default function BookingDock() {
