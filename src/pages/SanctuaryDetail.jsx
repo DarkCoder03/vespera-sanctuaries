@@ -1,10 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Heart, Share2, Minus, Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Heart,
+  Share2,
+  Minus,
+  Plus,
+  X,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import FadeIn from "../components/FadeIn";
-import { SANCTUARIES, formatINR } from "../data/sanctuaries";
+import { SANCTUARIES, FALLBACK_IMAGE, formatINR } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
 const DEC_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -15,8 +23,7 @@ export default function SanctuaryDetail() {
   const navigate = useNavigate();
   const { savedIds, toggleSave, setDraftReservation } = useApp();
 
-  const sanctuary =
-    SANCTUARIES.find((s) => s.id === id) || SANCTUARIES[3];
+  const sanctuary = SANCTUARIES.find((s) => s.id === id) || SANCTUARIES[0];
   const isSaved = savedIds.includes(sanctuary.id);
 
   const [startDay, setStartDay] = useState(18);
@@ -28,8 +35,15 @@ export default function SanctuaryDetail() {
 
   const totalPhotos = sanctuary.gallery.length;
 
+  // Lock background scrolling & enable keyboard navigation when Lightbox is open
   useEffect(() => {
-    if (lightboxIndex === null) return;
+    if (lightboxIndex === null) {
+      document.body.style.overflow = "";
+      return;
+    }
+
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (e) => {
       if (e.key === "Escape") setLightboxIndex(null);
       if (e.key === "ArrowRight")
@@ -37,8 +51,12 @@ export default function SanctuaryDetail() {
       if (e.key === "ArrowLeft")
         setLightboxIndex((i) => (i - 1 + totalPhotos) % totalPhotos);
     };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [lightboxIndex, totalPhotos]);
 
   const nights = Math.max(1, endDay - startDay);
@@ -76,6 +94,11 @@ export default function SanctuaryDetail() {
     navigator.clipboard?.writeText(window.location.href);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleImgError = (e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = FALLBACK_IMAGE;
   };
 
   return (
@@ -132,27 +155,30 @@ export default function SanctuaryDetail() {
             <img
               src={sanctuary.gallery[0]}
               alt={sanctuary.name}
+              onError={handleImgError}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </div>
           <div className="md:col-span-4 grid grid-rows-2 gap-4">
             <div
               onClick={() => setLightboxIndex(1)}
-              className="overflow-hidden rounded-[4px] bg-[#E6E3DC] cursor-pointer group"
+              className="aspect-[16/10] md:aspect-auto overflow-hidden rounded-[4px] bg-[#E6E3DC] cursor-pointer group"
             >
               <img
                 src={sanctuary.gallery[1]}
                 alt="Sanctuary interior"
+                onError={handleImgError}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
             </div>
             <div
               onClick={() => setLightboxIndex(2)}
-              className="relative overflow-hidden rounded-[4px] bg-[#E6E3DC] cursor-pointer group"
+              className="relative aspect-[16/10] md:aspect-auto overflow-hidden rounded-[4px] bg-[#E6E3DC] cursor-pointer group"
             >
               <img
                 src={sanctuary.gallery[2]}
                 alt="Sanctuary surroundings"
+                onError={handleImgError}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <button
@@ -427,63 +453,86 @@ export default function SanctuaryDetail() {
         </div>
       </main>
 
-      {/* Full-Screen Interactive Lightbox Carousel */}
+      {/* Fixed-Stage Full-Screen Lightbox */}
       {lightboxIndex !== null && (
-        <div className="fixed inset-0 z-50 bg-[#141413]/96 flex flex-col justify-between p-6 md:p-10 text-[#F6F5F1]">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-editorial uppercase text-[#A8A6A1]">
+        <div
+          onClick={() => setLightboxIndex(null)}
+          className="fixed inset-0 z-[100] bg-[#121211]/95 backdrop-blur-md flex flex-col justify-between p-5 md:p-8 text-[#F6F5F1]"
+        >
+          {/* Top Bar */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between max-w-6xl w-full mx-auto"
+          >
+            <span className="text-[10px] tracking-editorial uppercase text-[#D6D4CE]">
               {sanctuary.name} — 0{lightboxIndex + 1} / 0{totalPhotos}
             </span>
             <button
               type="button"
               onClick={() => setLightboxIndex(null)}
-              className="inline-flex items-center gap-2 text-[10px] tracking-editorial uppercase hover:opacity-70"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-white/30 bg-white/10 text-[10px] tracking-editorial uppercase hover:bg-white hover:text-[#1A1A1A] transition-colors"
             >
-              CLOSE <X className="w-5 h-5" />
+              CLOSE <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="relative flex-1 flex items-center justify-center my-6">
+          {/* Fixed-Height Image Stage (prevents portrait/landscape jumping) */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-6xl w-full mx-auto flex items-center justify-center my-4"
+          >
             <button
               type="button"
               onClick={() =>
                 setLightboxIndex((i) => (i - 1 + totalPhotos) % totalPhotos)
               }
               aria-label="Previous photo"
-              className="absolute left-0 md:left-4 w-11 h-11 border border-white/25 flex items-center justify-center hover:bg-white hover:text-[#1A1A1A] transition-colors"
+              className="z-10 shrink-0 w-11 h-11 border border-white/25 bg-black/40 flex items-center justify-center hover:bg-white hover:text-[#1A1A1A] transition-colors mr-3 md:mr-6"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
 
-            <img
-              src={sanctuary.gallery[lightboxIndex]}
-              alt={`${sanctuary.name} view ${lightboxIndex + 1}`}
-              className="max-h-[72vh] max-w-[82vw] object-contain"
-            />
+            <div className="w-full h-[60vh] md:h-[68vh] bg-[#1A1A1A] border border-white/10 flex items-center justify-center overflow-hidden rounded-[2px]">
+              <img
+                src={sanctuary.gallery[lightboxIndex]}
+                alt={`${sanctuary.name} view ${lightboxIndex + 1}`}
+                onError={handleImgError}
+                className="w-full h-full object-contain"
+              />
+            </div>
 
             <button
               type="button"
               onClick={() => setLightboxIndex((i) => (i + 1) % totalPhotos)}
               aria-label="Next photo"
-              className="absolute right-0 md:right-4 w-11 h-11 border border-white/25 flex items-center justify-center hover:bg-white hover:text-[#1A1A1A] transition-colors"
+              className="z-10 shrink-0 w-11 h-11 border border-white/25 bg-black/40 flex items-center justify-center hover:bg-white hover:text-[#1A1A1A] transition-colors ml-3 md:ml-6"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="flex justify-center gap-2">
+          {/* Fixed Thumbnail Strip */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex justify-center gap-2.5 overflow-x-auto py-1"
+          >
             {sanctuary.gallery.map((img, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
-                className={`w-16 h-11 overflow-hidden border transition-opacity ${
+                className={`w-16 h-11 shrink-0 overflow-hidden border transition-all ${
                   idx === lightboxIndex
-                    ? "border-white opacity-100"
-                    : "border-transparent opacity-45 hover:opacity-80"
+                    ? "border-white opacity-100 scale-105"
+                    : "border-white/20 opacity-45 hover:opacity-80"
                 }`}
               >
-                <img src={img} alt="" className="w-full h-full object-cover" />
+                <img
+                  src={img}
+                  alt=""
+                  onError={handleImgError}
+                  className="w-full h-full object-cover"
+                />
               </button>
             ))}
           </div>

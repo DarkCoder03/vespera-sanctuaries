@@ -1,3 +1,6 @@
+export const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1518732714860-b62714ce0c59?auto=format&fit=crop&w=1400&q=80";
+
 export const SANCTUARIES = [
   {
     id: "deodar-ridge-house",
@@ -65,7 +68,7 @@ export const SANCTUARIES = [
       "/images/ian-keefe-OgcJIKRnRC8-unsplash.jpg",
       "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1400&q=80",
-      "/images/inggrid-koe-kbKEuU-YElw-unsplash.jpg",
+      "/images/inggrid-koe-kbKEuU-YEIw-unsplash.jpg",
     ],
     coordinates: "29.3919° N, 79.4542° E",
   },
@@ -165,9 +168,9 @@ export const SANCTUARIES = [
       { name: "Private Tibetan Tea Library", detail: "CURATED" },
       { name: "Expedition Concierge", detail: "24/7" },
     ],
-    image: "/images/inggrid-koe-kbKEuU-YElw-unsplash.jpg",
+    image: "/images/inggrid-koe-kbKEuU-YEIw-unsplash.jpg",
     gallery: [
-      "/images/inggrid-koe-kbKEuU-YElw-unsplash.jpg",
+      "/images/inggrid-koe-kbKEuU-YEIw-unsplash.jpg",
       "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=80",
       "/images/tobias-tullius-RhjVGxILcqE-unsplash.jpg",
@@ -235,7 +238,8 @@ export const SANCTUARIES = [
       { name: "Private Sunset Deck", detail: "WEST-FACING" },
       { name: "Chauffeur & Yacht Desk", detail: "ON-CALL" },
     ],
-    image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80",
+    image:
+      "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80",
@@ -270,7 +274,8 @@ export const SANCTUARIES = [
       { name: "Stargazing Rooftop", detail: "ARAVALLI VIEWS" },
       { name: "Dedicated Butler", detail: "24/7" },
     ],
-    image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1400&q=80",
+    image:
+      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1400&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1400&q=80",
@@ -305,7 +310,8 @@ export const SANCTUARIES = [
       { name: "Seasonal Kaiseki Dining", detail: "IN-RESIDENCE" },
       { name: "Private Kyoto Concierge", detail: "24/7" },
     ],
-    image: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1400&q=80",
+    image:
+      "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1400&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80",
@@ -340,7 +346,8 @@ export const SANCTUARIES = [
       { name: "Curated Nordic Pantry", detail: "ARTISANAL" },
       { name: "Helicopter Transfer Pad", detail: "BERGEN 35 MIN" },
     ],
-    image: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1400&q=80",
+    image:
+      "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1400&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1400&q=80",
@@ -375,7 +382,8 @@ export const SANCTUARIES = [
       { name: "Private Chef Kitchen", detail: "ORGANIC" },
       { name: "24/7 Coastal Concierge", detail: "PRIVATE" },
     ],
-    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=80",
+    image:
+      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80",
@@ -410,7 +418,8 @@ export const SANCTUARIES = [
       { name: "Limestone Fireplace", detail: "OPEN HEARTH" },
       { name: "Private Mountain Guide", detail: "ON REQUEST" },
     ],
-    image: "https://images.unsplash.com/photo-1518732714860-b62714ce0c59?auto=format&fit=crop&w=1400&q=80",
+    image:
+      "https://images.unsplash.com/photo-1518732714860-b62714ce0c59?auto=format&fit=crop&w=1400&q=80",
     gallery: [
       "https://images.unsplash.com/photo-1518732714860-b62714ce0c59?auto=format&fit=crop&w=1400&q=80",
       "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=80",

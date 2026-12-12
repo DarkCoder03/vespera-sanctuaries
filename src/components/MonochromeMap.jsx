@@ -29,13 +29,11 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
       scrollWheelZoom: false,
     });
 
-    L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-      {
-        attribution: "&copy; OpenStreetMap &copy; CARTO",
-        maxZoom: 18,
-      }
-    ).addTo(map);
+    // Standard OpenStreetMap tiles — 100% free, zero API key required
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18,
+    }).addTo(map);
 
     mapInstanceRef.current = map;
 
@@ -71,8 +69,8 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
           font-size:11px;
           font-weight:500;
           letter-spacing:0.06em;
-          border:1px solid rgba(255,255,255,0.25);
-          box-shadow:0 6px 18px rgba(0,0,0,0.22);
+          border:1px solid rgba(255,255,255,0.28);
+          box-shadow:0 6px 18px rgba(0,0,0,0.24);
           transform:${isHovered ? "scale(1.12)" : "scale(1)"};
           transition:all 0.2s ease;
           white-space:nowrap;
@@ -97,6 +95,17 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
 
   return (
     <div className="border border-[#E2DFD8] bg-[#FAF9F6] rounded-[4px] overflow-hidden">
+      {/* Scoped monochrome filter for OSM tiles only (keeps price pins crisp) */}
+      <style>{`
+        .vespera-osm-map .leaflet-tile-pane {
+          filter: grayscale(100%) contrast(0.92) brightness(1.04);
+        }
+        .vespera-osm-map .leaflet-control-attribution {
+          font-size: 9px;
+          background: rgba(246, 245, 241, 0.85) !important;
+        }
+      `}</style>
+
       <div className="px-5 py-3.5 border-b border-[#E2DFD8] flex items-center justify-between">
         <span className="text-[10px] tracking-editorial uppercase text-[#6B6A66]">
           INTERACTIVE SANCTUARY MAP
@@ -105,7 +114,11 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
           Click any price pin to view
         </span>
       </div>
-      <div ref={mapContainerRef} className="w-full h-[540px] z-10" />
+
+      <div
+        ref={mapContainerRef}
+        className="vespera-osm-map w-full h-[540px] relative z-0"
+      />
     </div>
   );
 }
