@@ -8,6 +8,7 @@ import Checkout from "./pages/Checkout";
 import Auth from "./pages/Auth";
 import Account from "./pages/Account";
 import Journal from "./pages/Journal";
+import NotFound from "./pages/NotFound";
 import ConciergeDrawer from "./components/ConciergeDrawer";
 import Toast from "./components/Toast";
 
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/login" element={<Auth />} />
           <Route path="/account" element={<Account />} />
           <Route path="/journal" element={<Journal />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <ConciergeDrawer />
         <Toast />

@@ -1,16 +1,25 @@
-# React + Vite
+# Vespera Sanctuaries
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Quiet Luxury web platform for discovering and reserving private architectural cabins and remote nature retreats across India, Europe, Japan, and North America.
 
-Currently, two official plugins are available:
+## Key Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Editorial Booking Dock:** Custom-built location, interactive date-range calendar, guest counter, and terrain popovers with zero native browser dropdowns.
+- **Explore & Monochrome Map View:** Filter 12 curated sanctuaries by terrain, region, price, and bedrooms, with a toggleable keyless OpenStreetMap view featuring interactive price pins synced to card hover states.
+- **Sanctuary Detail & Lightbox:** Fixed-stage full-screen photo carousel with keyboard navigation (`ArrowLeft`, `ArrowRight`, `Esc`), live night/add-on pricing calculator, and interactive availability calendar.
+- **Multi-Currency Switcher:** Live conversion across `INR`, `USD`, `EUR`, and `CHF` persisted in `localStorage` across listings, map pins, checkout, and itineraries.
+- **Member Access & Itinerary Management:** Email/mobile authentication flow, wishlist persistence, booking cancellation modal, printable PDF itinerary sheet, and a 24/7 slide-over Concierge Drawer.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React, Vite, React Router DOM
+- **Styling & Motion:** Tailwind CSS, Framer Motion, Lucide React
+- **Mapping:** Leaflet + OpenStreetMap (monochrome CSS tile styling)
 
-## Expanding the ESLint configuration
+## Local Setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+git clone [https://github.com/DarkCoder03/vespera-sanctuaries.git](https://github.com/DarkCoder03/vespera-sanctuaries.git)
+cd vespera-sanctuaries
+npm install
+npm run dev
