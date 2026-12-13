@@ -5,17 +5,10 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import MonochromeMap from "../components/MonochromeMap";
 import FadeIn from "../components/FadeIn";
-import { SANCTUARIES, formatINR } from "../data/sanctuaries";
+import { SANCTUARIES } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
 const TERRAINS = ["All", "Alpine", "Forest", "Lakeside", "Coastal"];
-
-const PRICE_OPTIONS = [
-  { value: "all", label: "Price: Any" },
-  { value: "55000", label: "Up to ₹55,000" },
-  { value: "65000", label: "Up to ₹65,000" },
-  { value: "85000", label: "Up to ₹85,000" },
-];
 
 const BEDROOM_OPTIONS = [
   { value: "all", label: "Bedrooms: Any" },
@@ -32,7 +25,7 @@ const SORT_OPTIONS = [
 
 export default function Explore() {
   const [searchParams] = useSearchParams();
-  const { savedIds, toggleSave, searchCriteria } = useApp();
+  const { savedIds, toggleSave, searchCriteria, formatPrice } = useApp();
   const filterBarRef = useRef(null);
 
   const [terrain, setTerrain] = useState(searchParams.get("terrain") || "All");
@@ -45,6 +38,13 @@ export default function Explore() {
   const [mapView, setMapView] = useState(false);
   const [hoveredId, setHoveredId] = useState(null);
   const [openDropdown, setOpenDropdown] = useState(null);
+
+  const PRICE_OPTIONS = [
+    { value: "all", label: "Price: Any" },
+    { value: "55000", label: `Up to ${formatPrice(55000)}` },
+    { value: "65000", label: `Up to ${formatPrice(65000)}` },
+    { value: "85000", label: `Up to ${formatPrice(85000)}` },
+  ];
 
   useEffect(() => {
     setTerrain(searchParams.get("terrain") || "All");
@@ -293,7 +293,7 @@ export default function Explore() {
                         {item.highlights}
                       </p>
                       <p className="text-xs font-medium">
-                        From {formatINR(item.price)} / night
+                        From {formatPrice(item.price)} / night
                       </p>
                     </div>
                   </FadeIn>

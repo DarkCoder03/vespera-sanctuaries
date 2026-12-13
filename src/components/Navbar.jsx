@@ -1,26 +1,37 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X, ArrowRight, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useApp } from "../context/AppContext";
+import { useApp, CURRENCIES } from "../context/AppContext";
 
 export default function Navbar({ transparent = false }) {
   const { pathname, hash } = useLocation();
-  const { user } = useApp();
+  const { user, currency, setCurrency } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [currencyOpen, setCurrencyOpen] = useState(false);
+  const currencyRef = useRef(null);
 
-  // Close drawer on route/hash change
   useEffect(() => {
     setMobileOpen(false);
+    setCurrencyOpen(false);
   }, [pathname, hash]);
 
-  // Lock body scroll when mobile drawer is open
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (currencyRef.current && !currencyRef.current.contains(e.target)) {
+        setCurrencyOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
   const textColor = transparent ? "text-[#F6F5F1]" : "text-[#1A1A1A]";
   const borderStyle = transparent
@@ -78,8 +89,45 @@ export default function Navbar({ transparent = false }) {
             })}
           </nav>
 
-          {/* Right: Desktop Auth & Reserve + Mobile Menu Button */}
+          {/* Right: Currency, Auth & Reserve */}
           <div className="flex items-center gap-4 md:gap-6">
+            {/* Desktop Currency Switcher */}
+            <div ref={currencyRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setCurrencyOpen((o) => !o)}
+                className={`inline-flex items-center gap-1 text-[10px] tracking-editorial uppercase hover:opacity-70 transition-opacity ${textColor}`}
+              >
+                {currency}
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform ${
+                    currencyOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {currencyOpen && (
+                <div className="absolute right-0 top-full mt-3 w-28 bg-[#FAF9F6] border border-[#E2DFD8] shadow-xl py-1.5 z-50 text-[#1A1A1A]">
+                  {Object.keys(CURRENCIES).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => {
+                        setCurrency(code);
+                        setCurrencyOpen(false);
+                      }}
+                      className={`w-full px-4 py-2 text-left text-[10px] tracking-editorial uppercase flex items-center justify-between hover:bg-[#F2F0EA] ${
+                        currency === code ? "font-semibold" : "text-[#6B6A66]"
+                      }`}
+                    >
+                      <span>{code}</span>
+                      <span>{CURRENCIES[code].symbol.trim()}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {user ? (
               <Link
                 to="/account"
@@ -114,7 +162,6 @@ export default function Navbar({ transparent = false }) {
               RESERVE
             </Link>
 
-            {/* Mobile Hamburger Trigger */}
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -137,7 +184,6 @@ export default function Navbar({ transparent = false }) {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-0 z-50 bg-[#1A1A1A] text-[#F6F5F1] flex flex-col justify-between p-6 sm:p-10 md:hidden"
           >
-            {/* Drawer Header */}
             <div className="flex items-center justify-between pb-6 border-b border-white/15">
               <Link
                 to="/"
@@ -163,7 +209,6 @@ export default function Navbar({ transparent = false }) {
               </button>
             </div>
 
-            {/* Primary Links */}
             <nav className="flex flex-col gap-6 my-auto py-8">
               {navLinks.map((item, idx) => (
                 <Link
@@ -182,8 +227,28 @@ export default function Navbar({ transparent = false }) {
               ))}
             </nav>
 
-            {/* Drawer Footer Actions */}
-            <div className="space-y-3 pt-6 border-t border-white/15">
+            <div className="space-y-4 pt-6 border-t border-white/15">
+              {/* Mobile Currency Selector */}
+              <div className="flex items-center justify-between text-[10px] tracking-editorial uppercase text-[#A8A6A1]">
+                <span>CURRENCY</span>
+                <div className="flex gap-2">
+                  {Object.keys(CURRENCIES).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setCurrency(code)}
+                      className={`px-2.5 py-1 border ${
+                        currency === code
+                          ? "border-[#F6F5F1] text-[#F6F5F1]"
+                          : "border-white/20 text-[#7C7B76]"
+                      }`}
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <Link
                 to="/sanctuaries"
                 onClick={() => setMobileOpen(false)}
@@ -196,7 +261,9 @@ export default function Navbar({ transparent = false }) {
                 onClick={() => setMobileOpen(false)}
                 className="w-full py-3.5 border border-white/25 text-[#F6F5F1] text-[10px] tracking-editorial uppercase text-center block"
               >
-                {user ? `MEMBER ACCOUNT (${user.name.split(" ")[0]})` : "MEMBER SIGN IN"}
+                {user
+                  ? `MEMBER ACCOUNT (${user.name.split(" ")[0]})`
+                  : "MEMBER SIGN IN"}
               </Link>
             </div>
           </motion.div>

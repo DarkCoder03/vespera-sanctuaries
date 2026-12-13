@@ -3,6 +3,13 @@ import { SANCTUARIES } from "../data/sanctuaries";
 
 const AppContext = createContext();
 
+export const CURRENCIES = {
+  INR: { code: "INR", symbol: "₹", rate: 1, locale: "en-IN" },
+  USD: { code: "USD", symbol: "$", rate: 0.012, locale: "en-US" },
+  EUR: { code: "EUR", symbol: "€", rate: 0.011, locale: "en-IE" },
+  CHF: { code: "CHF", symbol: "CHF ", rate: 0.0105, locale: "en-US" },
+};
+
 const DEFAULT_BOOKINGS = [
   {
     ref: "VSP-2048",
@@ -20,6 +27,11 @@ const DEFAULT_BOOKINGS = [
 ];
 
 export function AppProvider({ children }) {
+  const [currency, setCurrency] = useState(() => {
+    const saved = localStorage.getItem("vespera_currency");
+    return saved && CURRENCIES[saved] ? saved : "INR";
+  });
+
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem("vespera_user");
     return saved ? JSON.parse(saved) : null;
@@ -27,7 +39,9 @@ export function AppProvider({ children }) {
 
   const [savedIds, setSavedIds] = useState(() => {
     const saved = localStorage.getItem("vespera_saved");
-    return saved ? JSON.parse(saved) : ["deodar-ridge-house", "shola-mist-cabin"];
+    return saved
+      ? JSON.parse(saved)
+      : ["deodar-ridge-house", "shola-mist-cabin"];
   });
 
   const [bookings, setBookings] = useState(() => {
@@ -53,12 +67,35 @@ export function AppProvider({ children }) {
   });
 
   useEffect(() => {
+    localStorage.setItem("vespera_currency", currency);
+  }, [currency]);
+
+  useEffect(() => {
     localStorage.setItem("vespera_saved", JSON.stringify(savedIds));
   }, [savedIds]);
 
   useEffect(() => {
     localStorage.setItem("vespera_bookings", JSON.stringify(bookings));
   }, [bookings]);
+
+  const formatPrice = (inrAmount) => {
+    const cfg = CURRENCIES[currency] || CURRENCIES.INR;
+    const converted = Math.round(inrAmount * cfg.rate);
+    return new Intl.NumberFormat(cfg.locale, {
+      style: "currency",
+      currency: cfg.code,
+      maximumFractionDigits: 0,
+    }).format(converted);
+  };
+
+  const formatCompactPrice = (inrAmount) => {
+    const cfg = CURRENCIES[currency] || CURRENCIES.INR;
+    const converted = Math.round(inrAmount * cfg.rate);
+    if (cfg.code === "INR") {
+      return `₹${Math.round(converted / 1000)}k`;
+    }
+    return `${cfg.symbol}${converted.toLocaleString("en-US")}`;
+  };
 
   const login = ({ contact, method, name }) => {
     const cleanName =
@@ -114,6 +151,10 @@ export function AppProvider({ children }) {
   return (
     <AppContext.Provider
       value={{
+        currency,
+        setCurrency,
+        formatPrice,
+        formatCompactPrice,
         user,
         login,
         logout,

@@ -3,9 +3,11 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import BookingDock from "../components/BookingDock";
-import { SANCTUARIES, formatINR } from "../data/sanctuaries";
+import { SANCTUARIES } from "../data/sanctuaries";
+import { useApp } from "../context/AppContext";
 
 export default function Home() {
+  const { formatPrice } = useApp();
   const featured = SANCTUARIES.slice(0, 3);
 
   return (
@@ -77,7 +79,7 @@ export default function Home() {
                 {item.tagline}
               </p>
               <p className="text-xs font-medium">
-                From {formatINR(item.price)} / night
+                From {formatPrice(item.price)} / night
               </p>
             </Link>
           ))}

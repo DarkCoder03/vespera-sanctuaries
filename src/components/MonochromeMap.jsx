@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useApp } from "../context/AppContext";
 
 function parseCoordinates(coordStr) {
   const parts = coordStr.split(",").map((s) => s.trim());
@@ -18,6 +19,7 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
   const mapInstanceRef = useRef(null);
   const markersRef = useRef([]);
   const navigate = useNavigate();
+  const { formatCompactPrice } = useApp();
 
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
@@ -29,7 +31,6 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
       scrollWheelZoom: false,
     });
 
-    // Standard OpenStreetMap tiles — 100% free, zero API key required
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 18,
@@ -57,7 +58,7 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
       bounds.push([lat, lng]);
 
       const isHovered = hoveredId === s.id;
-      const priceLabel = `₹${Math.round(s.price / 1000)}k`;
+      const priceLabel = formatCompactPrice(s.price);
 
       const icon = L.divIcon({
         className: "vespera-price-pin",
@@ -75,8 +76,8 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
           transition:all 0.2s ease;
           white-space:nowrap;
         ">${priceLabel}</div>`,
-        iconSize: [60, 28],
-        iconAnchor: [30, 14],
+        iconSize: [64, 28],
+        iconAnchor: [32, 14],
       });
 
       const marker = L.marker([lat, lng], { icon }).addTo(map);
@@ -91,11 +92,10 @@ export default function MonochromeMap({ sanctuaries, hoveredId }) {
     if (bounds.length > 0) {
       map.fitBounds(bounds, { padding: [45, 45], maxZoom: 6 });
     }
-  }, [sanctuaries, hoveredId, navigate]);
+  }, [sanctuaries, hoveredId, navigate, formatCompactPrice]);
 
   return (
     <div className="border border-[#E2DFD8] bg-[#FAF9F6] rounded-[4px] overflow-hidden">
-      {/* Scoped monochrome filter for OSM tiles only (keeps price pins crisp) */}
       <style>{`
         .vespera-osm-map .leaflet-tile-pane {
           filter: grayscale(100%) contrast(0.92) brightness(1.04);

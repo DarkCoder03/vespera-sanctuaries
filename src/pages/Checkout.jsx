@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Lock } from "lucide-react";
-import { SANCTUARIES, formatINR } from "../data/sanctuaries";
+import { SANCTUARIES } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { draftReservation, confirmBooking, user } = useApp();
+  const { draftReservation, confirmBooking, user, formatPrice, currency } =
+    useApp();
 
   const sanctuary =
     SANCTUARIES.find((s) => s.id === draftReservation.sanctuaryId) ||
@@ -56,7 +57,6 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-[#F6F5F1] text-[#1A1A1A] pb-20">
-      {/* Focused Header */}
       <header className="border-b border-[#E2DFD8] bg-[#F6F5F1]">
         <div className="max-w-[1280px] mx-auto px-6 md:px-12 h-20 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
@@ -95,7 +95,6 @@ export default function Checkout() {
           onSubmit={handleConfirm}
           className="grid grid-cols-1 lg:grid-cols-12 gap-14"
         >
-          {/* Left Form Column */}
           <div className="lg:col-span-7 space-y-12">
             {/* Step 01 */}
             <section>
@@ -367,39 +366,39 @@ export default function Checkout() {
               <div className="py-5 space-y-2.5 text-xs border-b border-[#E2DFD8]">
                 <div className="flex justify-between">
                   <span className="text-[#6B6A66]">
-                    {draftReservation.nights} nights × {formatINR(sanctuary.price)}
+                    {draftReservation.nights} nights × {formatPrice(sanctuary.price)}
                   </span>
-                  <span>{formatINR(staySubtotal)}</span>
+                  <span>{formatPrice(staySubtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#6B6A66]">
                     Concierge & Arrival Service
                   </span>
-                  <span>{formatINR(conciergeFee)}</span>
+                  <span>{formatPrice(conciergeFee)}</span>
                 </div>
                 {chefFee > 0 && (
                   <div className="flex justify-between">
                     <span className="text-[#6B6A66]">Private Chef</span>
-                    <span>{formatINR(chefFee)}</span>
+                    <span>{formatPrice(chefFee)}</span>
                   </div>
                 )}
                 {transferFee > 0 && (
                   <div className="flex justify-between">
                     <span className="text-[#6B6A66]">Airport Transfer</span>
-                    <span>{formatINR(transferFee)}</span>
+                    <span>{formatPrice(transferFee)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-[#6B6A66]">Local Taxes</span>
-                  <span>{formatINR(taxes)}</span>
+                  <span>{formatPrice(taxes)}</span>
                 </div>
               </div>
 
               <div className="flex items-baseline justify-between py-5">
                 <span className="text-[10px] tracking-editorial uppercase font-medium">
-                  TOTAL (INR)
+                  TOTAL ({currency})
                 </span>
-                <span className="font-serif text-2xl">{formatINR(total)}</span>
+                <span className="font-serif text-2xl">{formatPrice(total)}</span>
               </div>
 
               <p className="text-[11px] text-[#6B6A66] leading-relaxed">

@@ -12,7 +12,7 @@ import {
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import FadeIn from "../components/FadeIn";
-import { SANCTUARIES, FALLBACK_IMAGE, formatINR } from "../data/sanctuaries";
+import { SANCTUARIES, FALLBACK_IMAGE } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
 const DEC_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -21,7 +21,7 @@ const JAN_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 export default function SanctuaryDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { savedIds, toggleSave, setDraftReservation } = useApp();
+  const { savedIds, toggleSave, setDraftReservation, formatPrice } = useApp();
 
   const sanctuary = SANCTUARIES.find((s) => s.id === id) || SANCTUARIES[0];
   const isSaved = savedIds.includes(sanctuary.id);
@@ -35,7 +35,6 @@ export default function SanctuaryDetail() {
 
   const totalPhotos = sanctuary.gallery.length;
 
-  // Lock background scrolling & enable keyboard navigation when Lightbox is open
   useEffect(() => {
     if (lightboxIndex === null) {
       document.body.style.overflow = "";
@@ -317,7 +316,7 @@ export default function SanctuaryDetail() {
               <div className="flex items-baseline justify-between pb-6 border-b border-[#E2DFD8]">
                 <p>
                   <span className="font-serif text-3xl">
-                    {formatINR(sanctuary.price)}
+                    {formatPrice(sanctuary.price)}
                   </span>{" "}
                   <span className="text-xs text-[#6B6A66] italic">/ night</span>
                 </p>
@@ -384,7 +383,7 @@ export default function SanctuaryDetail() {
                     />
                     Private Chef
                   </span>
-                  <span className="text-[#6B6A66]">+ ₹18,000</span>
+                  <span className="text-[#6B6A66]">+ {formatPrice(18000)}</span>
                 </label>
 
                 <label className="flex items-center justify-between text-xs cursor-pointer">
@@ -399,42 +398,42 @@ export default function SanctuaryDetail() {
                     />
                     Airport Transfer
                   </span>
-                  <span className="text-[#6B6A66]">+ ₹9,500</span>
+                  <span className="text-[#6B6A66]">+ {formatPrice(9500)}</span>
                 </label>
               </div>
 
               <div className="py-5 space-y-2.5 text-xs border-b border-[#E2DFD8]">
                 <div className="flex justify-between">
                   <span className="text-[#6B6A66]">
-                    {nights} nights × {formatINR(sanctuary.price)}
+                    {nights} nights × {formatPrice(sanctuary.price)}
                   </span>
-                  <span>{formatINR(staySubtotal)}</span>
+                  <span>{formatPrice(staySubtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#6B6A66]">Concierge fee</span>
-                  <span>{formatINR(conciergeFee)}</span>
+                  <span>{formatPrice(conciergeFee)}</span>
                 </div>
                 {addons.chef && (
                   <div className="flex justify-between">
                     <span className="text-[#6B6A66]">Private Chef</span>
-                    <span>{formatINR(chefFee)}</span>
+                    <span>{formatPrice(chefFee)}</span>
                   </div>
                 )}
                 {addons.transfer && (
                   <div className="flex justify-between">
                     <span className="text-[#6B6A66]">Airport Transfer</span>
-                    <span>{formatINR(transferFee)}</span>
+                    <span>{formatPrice(transferFee)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-[#6B6A66]">Taxes (12%)</span>
-                  <span>{formatINR(taxes)}</span>
+                  <span>{formatPrice(taxes)}</span>
                 </div>
               </div>
 
               <div className="flex items-baseline justify-between py-5">
                 <span className="text-xs font-medium">Total</span>
-                <span className="font-serif text-2xl">{formatINR(total)}</span>
+                <span className="font-serif text-2xl">{formatPrice(total)}</span>
               </div>
 
               <button
@@ -459,7 +458,6 @@ export default function SanctuaryDetail() {
           onClick={() => setLightboxIndex(null)}
           className="fixed inset-0 z-[100] bg-[#121211]/95 backdrop-blur-md flex flex-col justify-between p-5 md:p-8 text-[#F6F5F1]"
         >
-          {/* Top Bar */}
           <div
             onClick={(e) => e.stopPropagation()}
             className="flex items-center justify-between max-w-6xl w-full mx-auto"
@@ -476,7 +474,6 @@ export default function SanctuaryDetail() {
             </button>
           </div>
 
-          {/* Fixed-Height Image Stage (prevents portrait/landscape jumping) */}
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative max-w-6xl w-full mx-auto flex items-center justify-center my-4"
@@ -511,7 +508,6 @@ export default function SanctuaryDetail() {
             </button>
           </div>
 
-          {/* Fixed Thumbnail Strip */}
           <div
             onClick={(e) => e.stopPropagation()}
             className="flex justify-center gap-2.5 overflow-x-auto py-1"

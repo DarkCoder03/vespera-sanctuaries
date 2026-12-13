@@ -3,13 +3,13 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Printer, X } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { SANCTUARIES, formatINR } from "../data/sanctuaries";
+import { SANCTUARIES } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
 export default function Account() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, logout, bookings, savedIds } = useApp();
+  const { user, logout, bookings, savedIds, formatPrice } = useApp();
   const [activeTab, setActiveTab] = useState("stays");
   const [itineraryBooking, setItineraryBooking] = useState(null);
 
@@ -154,7 +154,9 @@ export default function Account() {
                       <p className="text-xs text-[#6B6A66] mb-4">{b.region}</p>
                       <p className="text-xs">
                         {b.checkIn} — {b.checkOut} · {b.guests} Guests ·{" "}
-                        <span className="font-medium">{formatINR(b.total)}</span>
+                        <span className="font-medium">
+                          {formatPrice(b.total)}
+                        </span>
                       </p>
                     </div>
 
@@ -196,7 +198,7 @@ export default function Account() {
                   </p>
                   <h3 className="font-serif text-2xl">{s.name}</h3>
                   <p className="text-xs font-medium mt-1">
-                    From {formatINR(s.price)} / night
+                    From {formatPrice(s.price)} / night
                   </p>
                 </Link>
               ))}
@@ -333,7 +335,9 @@ export default function Account() {
                 <p className="text-[9px] tracking-editorial uppercase text-[#6B6A66] mb-1">
                   TOTAL SETTLED
                 </p>
-                <p className="font-medium">{formatINR(itineraryBooking.total)}</p>
+                <p className="font-medium">
+                  {formatPrice(itineraryBooking.total)}
+                </p>
               </div>
             </div>
 
@@ -348,7 +352,11 @@ export default function Account() {
                 <span className="font-medium text-[#1A1A1A]">
                   +91 22 6104 8800
                 </span>{" "}
-                or <span className="font-medium text-[#1A1A1A]">concierge@vespera.in</span>.
+                or{" "}
+                <span className="font-medium text-[#1A1A1A]">
+                  concierge@vespera.in
+                </span>
+                .
               </p>
             </div>
           </div>
