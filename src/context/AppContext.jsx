@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { SANCTUARIES } from "../data/sanctuaries";
 
 const AppContext = createContext();
@@ -27,10 +27,32 @@ const DEFAULT_BOOKINGS = [
 ];
 
 export function AppProvider({ children }) {
-  const [currency, setCurrency] = useState(() => {
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = (message) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ id: Date.now(), message });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3200);
+  };
+
+  const clearToast = () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast(null);
+  };
+
+  const [currency, setCurrencyState] = useState(() => {
     const saved = localStorage.getItem("vespera_currency");
     return saved && CURRENCIES[saved] ? saved : "INR";
   });
+
+  const setCurrency = (code) => {
+    if (!CURRENCIES[code] || code === currency) return;
+    setCurrencyState(code);
+    showToast(`Prices updated to ${code}.`);
+  };
 
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem("vespera_user");
@@ -125,16 +147,24 @@ export function AppProvider({ children }) {
 
     setUser(profile);
     localStorage.setItem("vespera_user", JSON.stringify(profile));
+    showToast(`Welcome back, ${cleanName}.`);
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem("vespera_user");
+    showToast("Signed out safely.");
   };
 
   const toggleSave = (id) => {
+    const exists = savedIds.includes(id);
     setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      exists ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+    showToast(
+      exists
+        ? "Removed from your saved sanctuaries."
+        : "Saved to your private collection."
     );
   };
 
@@ -145,12 +175,23 @@ export function AppProvider({ children }) {
       ...bookingData,
     };
     setBookings((prev) => [newBooking, ...prev]);
+    showToast(`Reservation #${newBooking.ref} confirmed.`);
     return newBooking;
+  };
+
+  const cancelBooking = (ref) => {
+    setBookings((prev) =>
+      prev.map((b) => (b.ref === ref ? { ...b, status: "Cancelled" } : b))
+    );
+    showToast(`Reservation #${ref} has been cancelled.`);
   };
 
   return (
     <AppContext.Provider
       value={{
+        toast,
+        showToast,
+        clearToast,
         currency,
         setCurrency,
         formatPrice,
@@ -162,6 +203,7 @@ export function AppProvider({ children }) {
         toggleSave,
         bookings,
         confirmBooking,
+        cancelBooking,
         searchCriteria,
         setSearchCriteria,
         draftReservation,

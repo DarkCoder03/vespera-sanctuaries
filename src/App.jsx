@@ -8,6 +8,8 @@ import Checkout from "./pages/Checkout";
 import Auth from "./pages/Auth";
 import Account from "./pages/Account";
 import Journal from "./pages/Journal";
+import ConciergeDrawer from "./components/ConciergeDrawer";
+import Toast from "./components/Toast";
 
 function ScrollHandler() {
   const { pathname, hash } = useLocation();
@@ -40,6 +42,8 @@ export default function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/journal" element={<Journal />} />
         </Routes>
+        <ConciergeDrawer />
+        <Toast />
       </BrowserRouter>
     </AppProvider>
   );

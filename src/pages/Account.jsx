@@ -9,9 +9,11 @@ import { useApp } from "../context/AppContext";
 export default function Account() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, logout, bookings, savedIds, formatPrice } = useApp();
+  const { user, logout, bookings, savedIds, formatPrice, cancelBooking } =
+    useApp();
   const [activeTab, setActiveTab] = useState("stays");
   const [itineraryBooking, setItineraryBooking] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
 
   const justBooked = searchParams.get("booked") === "true";
   const savedSanctuaries = SANCTUARIES.filter((s) => savedIds.includes(s.id));
@@ -19,6 +21,12 @@ export default function Account() {
   const handleSignOut = () => {
     logout();
     navigate("/");
+  };
+
+  const handleConfirmCancel = () => {
+    if (!cancelTarget) return;
+    cancelBooking(cancelTarget.ref);
+    setCancelTarget(null);
   };
 
   if (!user) {
@@ -126,59 +134,81 @@ export default function Account() {
 
           {activeTab === "stays" && (
             <div className="space-y-6">
-              {bookings.map((b) => (
-                <div
-                  key={b.ref}
-                  className="border border-[#E2DFD8] bg-[#FAF9F6] grid grid-cols-1 md:grid-cols-12"
-                >
-                  <div className="md:col-span-5 aspect-[16/11] md:aspect-auto bg-[#E6E3DC]">
-                    <img
-                      src={b.image}
-                      alt={b.sanctuaryName}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="md:col-span-7 p-7 flex flex-col justify-between gap-6">
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-[10px] tracking-editorial uppercase text-[#6B6A66]">
-                          REF #{b.ref}
-                        </span>
-                        <span className="px-3 py-1 text-[9px] tracking-editorial uppercase bg-[#2F3A35] text-[#F6F5F1]">
-                          {b.status}
-                        </span>
+              {bookings.map((b) => {
+                const isCancelled = b.status === "Cancelled";
+                return (
+                  <div
+                    key={b.ref}
+                    className={`border border-[#E2DFD8] bg-[#FAF9F6] grid grid-cols-1 md:grid-cols-12 transition-opacity ${
+                      isCancelled ? "opacity-70" : ""
+                    }`}
+                  >
+                    <div className="md:col-span-5 aspect-[16/11] md:aspect-auto bg-[#E6E3DC]">
+                      <img
+                        src={b.image}
+                        alt={b.sanctuaryName}
+                        className={`w-full h-full object-cover ${
+                          isCancelled ? "grayscale" : ""
+                        }`}
+                      />
+                    </div>
+                    <div className="md:col-span-7 p-7 flex flex-col justify-between gap-6">
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-[10px] tracking-editorial uppercase text-[#6B6A66]">
+                            REF #{b.ref}
+                          </span>
+                          <span
+                            className={`px-3 py-1 text-[9px] tracking-editorial uppercase ${
+                              isCancelled
+                                ? "bg-[#E2DFD8] text-[#6B6A66]"
+                                : "bg-[#2F3A35] text-[#F6F5F1]"
+                            }`}
+                          >
+                            {b.status}
+                          </span>
+                        </div>
+                        <h2 className="font-serif text-3xl font-normal mb-1">
+                          {b.sanctuaryName}
+                        </h2>
+                        <p className="text-xs text-[#6B6A66] mb-4">{b.region}</p>
+                        <p className="text-xs">
+                          {b.checkIn} — {b.checkOut} · {b.guests} Guests ·{" "}
+                          <span className="font-medium">
+                            {formatPrice(b.total)}
+                          </span>
+                        </p>
                       </div>
-                      <h2 className="font-serif text-3xl font-normal mb-1">
-                        {b.sanctuaryName}
-                      </h2>
-                      <p className="text-xs text-[#6B6A66] mb-4">{b.region}</p>
-                      <p className="text-xs">
-                        {b.checkIn} — {b.checkOut} · {b.guests} Guests ·{" "}
-                        <span className="font-medium">
-                          {formatPrice(b.total)}
-                        </span>
-                      </p>
-                    </div>
 
-                    <div className="flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setItineraryBooking(b)}
-                        className="px-5 py-2.5 bg-[#1A1A1A] text-[#F6F5F1] text-[10px] tracking-editorial uppercase hover:bg-[#2F3A35]"
-                      >
-                        VIEW ITINERARY
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("concierge")}
-                        className="px-5 py-2.5 border border-[#1A1A1A] text-[10px] tracking-editorial uppercase hover:bg-[#1A1A1A] hover:text-[#F6F5F1] transition-colors"
-                      >
-                        MESSAGE CONCIERGE
-                      </button>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setItineraryBooking(b)}
+                          className="px-5 py-2.5 bg-[#1A1A1A] text-[#F6F5F1] text-[10px] tracking-editorial uppercase hover:bg-[#2F3A35]"
+                        >
+                          VIEW ITINERARY
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("concierge")}
+                          className="px-5 py-2.5 border border-[#1A1A1A] text-[10px] tracking-editorial uppercase hover:bg-[#1A1A1A] hover:text-[#F6F5F1] transition-colors"
+                        >
+                          MESSAGE CONCIERGE
+                        </button>
+                        {!isCancelled && (
+                          <button
+                            type="button"
+                            onClick={() => setCancelTarget(b)}
+                            className="px-3 py-2.5 text-[10px] tracking-editorial uppercase text-[#6B6A66] hover:text-[#1A1A1A] underline underline-offset-4 ml-auto"
+                          >
+                            CANCEL STAY
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -261,6 +291,51 @@ export default function Account() {
         </section>
       </main>
 
+      {/* Cancel Reservation Confirmation Modal */}
+      {cancelTarget && (
+        <div className="print:hidden fixed inset-0 z-50 bg-[#1A1A1A]/75 backdrop-blur-sm flex items-center justify-center p-6">
+          <div className="bg-[#FAF9F6] border border-[#E2DFD8] max-w-md w-full p-8 relative">
+            <button
+              type="button"
+              onClick={() => setCancelTarget(null)}
+              className="absolute top-6 right-6 text-[#6B6A66] hover:text-[#1A1A1A]"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <p className="text-[10px] tracking-editorial uppercase text-[#6B6A66] mb-2">
+              REF #{cancelTarget.ref}
+            </p>
+            <h2 className="font-serif text-3xl font-normal mb-3">
+              Cancel this reservation?
+            </h2>
+            <p className="text-xs text-[#4A4945] leading-relaxed mb-7">
+              Your stay at{" "}
+              <span className="font-medium text-[#1A1A1A]">
+                {cancelTarget.sanctuaryName}
+              </span>{" "}
+              ({cancelTarget.checkIn} – {cancelTarget.checkOut}) qualifies for
+              complimentary cancellation with a full refund.
+            </p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleConfirmCancel}
+                className="flex-1 py-3 bg-[#1A1A1A] text-[#F6F5F1] text-[10px] tracking-editorial uppercase hover:bg-[#2F3A35]"
+              >
+                CONFIRM CANCELLATION
+              </button>
+              <button
+                type="button"
+                onClick={() => setCancelTarget(null)}
+                className="flex-1 py-3 border border-[#D4D0C7] text-[10px] tracking-editorial uppercase hover:border-[#1A1A1A]"
+              >
+                KEEP STAY
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Printable Luxury Itinerary Modal */}
       {itineraryBooking && (
         <div className="fixed inset-0 z-50 bg-[#1A1A1A]/75 print:bg-white print:static flex items-center justify-center p-6 print:p-0">
@@ -294,7 +369,7 @@ export default function Account() {
                 </span>
               </div>
               <span className="text-[10px] tracking-editorial uppercase text-[#6B6A66]">
-                CONFIRMED ITINERARY · #{itineraryBooking.ref}
+                {itineraryBooking.status.toUpperCase()} · #{itineraryBooking.ref}
               </span>
             </div>
 
