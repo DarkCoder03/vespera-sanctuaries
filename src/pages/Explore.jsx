@@ -1,9 +1,10 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Heart, Calendar, ChevronDown, Check } from "lucide-react";
+import { Heart, Calendar, ChevronDown, Check, Scale, X } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import MonochromeMap from "../components/MonochromeMap";
+import CompareModal from "../components/CompareModal";
 import FadeIn from "../components/FadeIn";
 import { SANCTUARIES } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
@@ -25,7 +26,8 @@ const SORT_OPTIONS = [
 
 export default function Explore() {
   const [searchParams] = useSearchParams();
-  const { savedIds, toggleSave, searchCriteria, formatPrice } = useApp();
+  const { savedIds, toggleSave, searchCriteria, formatPrice, showToast } =
+    useApp();
   const filterBarRef = useRef(null);
 
   const [terrain, setTerrain] = useState(searchParams.get("terrain") || "All");
@@ -38,6 +40,10 @@ export default function Explore() {
   const [mapView, setMapView] = useState(false);
   const [hoveredId, setHoveredId] = useState(null);
   const [openDropdown, setOpenDropdown] = useState(null);
+
+  // Side-by-side comparison state (max 3)
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const PRICE_OPTIONS = [
     { value: "all", label: "Price: Any" },
@@ -75,6 +81,24 @@ export default function Explore() {
     return list;
   }, [terrain, regionFilter, maxPrice, minBedrooms, sortBy]);
 
+  const compareList = useMemo(
+    () => SANCTUARIES.filter((s) => compareIds.includes(s.id)),
+    [compareIds]
+  );
+
+  const toggleCompare = (id) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      if (prev.length >= 3) {
+        showToast("You can compare up to 3 sanctuaries at a time.");
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
   const resetFilters = () => {
     setTerrain("All");
     setRegionFilter("All Regions");
@@ -83,7 +107,13 @@ export default function Explore() {
     setSortBy("curated");
   };
 
-  const renderPopover = (id, currentValue, options, onSelect, alignRight = false) => {
+  const renderPopover = (
+    id,
+    currentValue,
+    options,
+    onSelect,
+    alignRight = false
+  ) => {
     const activeLabel =
       options.find((o) => o.value === currentValue)?.label || options[0].label;
 
@@ -124,7 +154,9 @@ export default function Explore() {
               >
                 <span
                   className={
-                    currentValue === opt.value ? "font-medium" : "text-[#4A4945]"
+                    currentValue === opt.value
+                      ? "font-medium"
+                      : "text-[#4A4945]"
                   }
                 >
                   {opt.label}
@@ -217,7 +249,7 @@ export default function Explore() {
       </div>
 
       {/* Main Listing Grid */}
-      <main className="max-w-[1440px] mx-auto px-6 md:px-14 py-14">
+      <main className="max-w-[1440px] mx-auto px-6 md:px-14 py-14 pb-28">
         {filtered.length === 0 ? (
           <div className="border border-[#E2DFD8] bg-[#FAF9F6] p-14 text-center">
             <h2 className="font-serif text-3xl mb-3">
@@ -250,6 +282,7 @@ export default function Explore() {
             >
               {filtered.map((item, idx) => {
                 const isSaved = savedIds.includes(item.id);
+                const isCompared = compareIds.includes(item.id);
                 return (
                   <FadeIn key={item.id} delay={(idx % 3) * 0.08}>
                     <div
@@ -265,6 +298,22 @@ export default function Explore() {
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                           />
                         </Link>
+
+                        {/* Top-Left Compare Pill */}
+                        <button
+                          type="button"
+                          onClick={() => toggleCompare(item.id)}
+                          className={`absolute top-4 left-4 px-3 py-1.5 text-[9px] tracking-editorial uppercase backdrop-blur-sm transition-colors inline-flex items-center gap-1.5 ${
+                            isCompared
+                              ? "bg-[#1A1A1A] text-[#F6F5F1]"
+                              : "bg-[#F6F5F1]/90 text-[#1A1A1A] hover:bg-white"
+                          }`}
+                        >
+                          <Scale className="w-3 h-3" />
+                          {isCompared ? "SELECTED" : "COMPARE"}
+                        </button>
+
+                        {/* Top-Right Save Heart */}
                         <button
                           type="button"
                           onClick={() => toggleSave(item.id)}
@@ -314,6 +363,59 @@ export default function Explore() {
           </div>
         )}
       </main>
+
+      {/* Floating Comparison Bar */}
+      {compareList.length > 0 && (
+        <div className="print:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl bg-[#FAF9F6] border border-[#1A1A1A] shadow-2xl px-5 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex -space-x-2 shrink-0">
+              {compareList.map((s) => (
+                <img
+                  key={s.id}
+                  src={s.image}
+                  alt={s.name}
+                  className="w-8 h-8 rounded-full object-cover border-2 border-[#FAF9F6]"
+                />
+              ))}
+            </div>
+            <p className="text-[10px] tracking-editorial uppercase truncate">
+              {compareList.length} OF 3 SELECTED
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCompareIds([])}
+              aria-label="Clear comparison"
+              className="text-[#6B6A66] hover:text-[#1A1A1A] p-1"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCompareOpen(true)}
+              className="px-5 py-2.5 bg-[#1A1A1A] text-[#F6F5F1] text-[10px] tracking-editorial uppercase hover:bg-[#2F3A35] transition-colors"
+            >
+              COMPARE NOW
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Side-by-Side Comparison Modal */}
+      <CompareModal
+        open={compareOpen}
+        sanctuaries={compareList}
+        onClose={() => setCompareOpen(false)}
+        onRemove={(id) => {
+          setCompareIds((prev) => {
+            const next = prev.filter((item) => item !== id);
+            if (next.length === 0) setCompareOpen(false);
+            return next;
+          });
+        }}
+      />
 
       <Footer />
     </div>
