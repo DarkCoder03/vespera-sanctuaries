@@ -1,4 +1,11 @@
-import { createContext, useContext, useState, useEffect, useRef } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
 import { SANCTUARIES } from "../data/sanctuaries";
 
 const AppContext = createContext();
@@ -30,18 +37,18 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
-  const showToast = (message) => {
+  const showToast = useCallback((message) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ id: Date.now(), message });
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
     }, 3200);
-  };
+  }, []);
 
-  const clearToast = () => {
+  const clearToast = useCallback(() => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast(null);
-  };
+  }, []);
 
   const [currency, setCurrencyState] = useState(() => {
     const saved = localStorage.getItem("vespera_currency");
@@ -64,6 +71,11 @@ export function AppProvider({ children }) {
     return saved
       ? JSON.parse(saved)
       : ["deodar-ridge-house", "shola-mist-cabin"];
+  });
+
+  const [recentIds, setRecentIds] = useState(() => {
+    const saved = localStorage.getItem("vespera_recent");
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [bookings, setBookings] = useState(() => {
@@ -97,8 +109,25 @@ export function AppProvider({ children }) {
   }, [savedIds]);
 
   useEffect(() => {
+    localStorage.setItem("vespera_recent", JSON.stringify(recentIds));
+  }, [recentIds]);
+
+  useEffect(() => {
     localStorage.setItem("vespera_bookings", JSON.stringify(bookings));
   }, [bookings]);
+
+  const recordVisit = useCallback((id) => {
+    if (!SANCTUARIES.some((s) => s.id === id)) return;
+    setRecentIds((prev) => {
+      const next = [id, ...prev.filter((item) => item !== id)].slice(0, 4);
+      return next;
+    });
+  }, []);
+
+  const clearRecent = useCallback(() => {
+    setRecentIds([]);
+    showToast("Viewing history cleared.");
+  }, [showToast]);
 
   const formatPrice = (inrAmount) => {
     const cfg = CURRENCIES[currency] || CURRENCIES.INR;
@@ -201,6 +230,9 @@ export function AppProvider({ children }) {
         logout,
         savedIds,
         toggleSave,
+        recentIds,
+        recordVisit,
+        clearRecent,
         bookings,
         confirmBooking,
         cancelBooking,

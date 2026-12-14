@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { AppProvider } from "./context/AppContext";
+import { AppProvider, useApp } from "./context/AppContext";
 import { SANCTUARIES } from "./data/sanctuaries";
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
@@ -27,21 +27,21 @@ const STATIC_TITLES = {
 
 function RouteEffects() {
   const { pathname, hash } = useLocation();
+  const { recordVisit } = useApp();
 
   useEffect(() => {
-    // Dynamic Document Title
     if (pathname.startsWith("/sanctuary/")) {
       const id = pathname.replace("/sanctuary/", "");
       const match = SANCTUARIES.find((s) => s.id === id);
       document.title = match
         ? `${match.name} — Vespera Sanctuaries`
         : "Sanctuary — Vespera";
+      if (match) recordVisit(id);
     } else {
       document.title =
         STATIC_TITLES[pathname] || "Page Not Found — Vespera Sanctuaries";
     }
 
-    // Hash or Top Scroll
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -50,7 +50,7 @@ function RouteEffects() {
       }
     }
     window.scrollTo(0, 0);
-  }, [pathname, hash]);
+  }, [pathname, hash, recordVisit]);
 
   return null;
 }

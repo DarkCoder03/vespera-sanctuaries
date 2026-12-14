@@ -3,6 +3,8 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import BookingDock from "../components/BookingDock";
+import LuxuryImage from "../components/LuxuryImage";
+import RecentlyViewed from "../components/RecentlyViewed";
 import { SANCTUARIES } from "../data/sanctuaries";
 import { useApp } from "../context/AppContext";
 
@@ -62,13 +64,12 @@ export default function Home() {
               to={`/sanctuary/${item.id}`}
               className="group block"
             >
-              <div className="aspect-[4/5] overflow-hidden rounded-[4px] bg-[#E6E3DC] mb-5">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
+              <LuxuryImage
+                src={item.image}
+                alt={item.name}
+                wrapperClassName="aspect-[4/5] rounded-[4px] mb-5"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
               <p className="text-[10px] tracking-editorial uppercase text-[#6B6A66] mb-1.5">
                 {item.region}
               </p>
@@ -162,6 +163,9 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      {/* Personalized Recently Considered Rail */}
+      <RecentlyViewed />
 
       <Footer />
     </div>
