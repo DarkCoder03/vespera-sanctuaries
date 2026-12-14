@@ -16,3 +16,23 @@
 .tracking-editorial {
   letter-spacing: 0.16em;
 }
+
+@keyframes vesperaShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.vespera-shimmer {
+  background: linear-gradient(
+    90deg,
+    #e6e3dc 25%,
+    #efede7 50%,
+    #e6e3dc 75%
+  );
+  background-size: 200% 100%;
+  animation: vesperaShimmer 1.8s ease-in-out infinite;
+}

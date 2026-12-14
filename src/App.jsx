@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
+import { SANCTUARIES } from "./data/sanctuaries";
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import SanctuaryDetail from "./pages/SanctuaryDetail";
@@ -14,10 +15,33 @@ import ConciergeDrawer from "./components/ConciergeDrawer";
 import Toast from "./components/Toast";
 import CommandSearch from "./components/CommandSearch";
 
-function ScrollHandler() {
+const STATIC_TITLES = {
+  "/": "Vespera Sanctuaries — Quiet Luxury Retreats",
+  "/sanctuaries": "All Sanctuaries — Vespera",
+  "/experiences": "Curated Experiences — Vespera",
+  "/journal": "The Journal — Vespera",
+  "/checkout": "Complete Reservation — Vespera",
+  "/login": "Member Access — Vespera",
+  "/account": "Member Account — Vespera",
+};
+
+function RouteEffects() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    // Dynamic Document Title
+    if (pathname.startsWith("/sanctuary/")) {
+      const id = pathname.replace("/sanctuary/", "");
+      const match = SANCTUARIES.find((s) => s.id === id);
+      document.title = match
+        ? `${match.name} — Vespera Sanctuaries`
+        : "Sanctuary — Vespera";
+    } else {
+      document.title =
+        STATIC_TITLES[pathname] || "Page Not Found — Vespera Sanctuaries";
+    }
+
+    // Hash or Top Scroll
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -35,7 +59,7 @@ export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        <ScrollHandler />
+        <RouteEffects />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/sanctuaries" element={<Explore />} />
