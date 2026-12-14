@@ -46,7 +46,7 @@ export default function Navbar({ transparent = false }) {
   const navLinks = [
     { label: "SANCTUARIES", to: "/sanctuaries" },
     { label: "COLLECTIONS", to: "/#collections" },
-    { label: "EXPERIENCES", to: "/#manifesto" },
+    { label: "EXPERIENCES", to: "/experiences" },
     { label: "JOURNAL", to: "/journal" },
   ];
 
@@ -96,7 +96,6 @@ export default function Navbar({ transparent = false }) {
 
           {/* Right: Search, Currency, Auth & Reserve */}
           <div className="flex items-center gap-4 md:gap-6">
-            {/* Search Trigger */}
             <button
               type="button"
               onClick={openSearch}
@@ -110,7 +109,6 @@ export default function Navbar({ transparent = false }) {
               </span>
             </button>
 
-            {/* Desktop Currency Switcher */}
             <div ref={currencyRef} className="relative hidden sm:block">
               <button
                 type="button"
