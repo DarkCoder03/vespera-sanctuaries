@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ArrowRight, ChevronDown } from "lucide-react";
+import { Menu, X, ArrowRight, ChevronDown, Search } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp, CURRENCIES } from "../context/AppContext";
 
@@ -32,6 +32,11 @@ export default function Navbar({ transparent = false }) {
     document.addEventListener("mousedown", handleOutside);
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
+
+  const openSearch = () => {
+    setMobileOpen(false);
+    window.dispatchEvent(new CustomEvent("vespera:open-search"));
+  };
 
   const textColor = transparent ? "text-[#F6F5F1]" : "text-[#1A1A1A]";
   const borderStyle = transparent
@@ -89,8 +94,22 @@ export default function Navbar({ transparent = false }) {
             })}
           </nav>
 
-          {/* Right: Currency, Auth & Reserve */}
+          {/* Right: Search, Currency, Auth & Reserve */}
           <div className="flex items-center gap-4 md:gap-6">
+            {/* Search Trigger */}
+            <button
+              type="button"
+              onClick={openSearch}
+              aria-label="Search sanctuaries (Ctrl+K)"
+              title="Search (Ctrl+K)"
+              className={`inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity ${textColor}`}
+            >
+              <Search className="w-4 h-4" />
+              <span className="hidden lg:inline text-[9px] tracking-editorial opacity-65 border border-current/30 px-1.5 py-0.5">
+                ⌘K
+              </span>
+            </button>
+
             {/* Desktop Currency Switcher */}
             <div ref={currencyRef} className="relative hidden sm:block">
               <button
@@ -228,7 +247,6 @@ export default function Navbar({ transparent = false }) {
             </nav>
 
             <div className="space-y-4 pt-6 border-t border-white/15">
-              {/* Mobile Currency Selector */}
               <div className="flex items-center justify-between text-[10px] tracking-editorial uppercase text-[#A8A6A1]">
                 <span>CURRENCY</span>
                 <div className="flex gap-2">

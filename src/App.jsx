@@ -11,6 +11,7 @@ import Journal from "./pages/Journal";
 import NotFound from "./pages/NotFound";
 import ConciergeDrawer from "./components/ConciergeDrawer";
 import Toast from "./components/Toast";
+import CommandSearch from "./components/CommandSearch";
 
 function ScrollHandler() {
   const { pathname, hash } = useLocation();
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/journal" element={<Journal />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <CommandSearch />
         <ConciergeDrawer />
         <Toast />
       </BrowserRouter>
